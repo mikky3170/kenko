@@ -1,5 +1,4 @@
-
-<!-- [稼働Ver 作業版 Rev.25] スマホ専任化・体重オートズーム・寝落ちアシスト・Androidスマート通知対応 (index.html) -->
+<!-- [稼働Ver 作業版 Rev.27] v1.6.4 ToDo即時反映バグ修正・アルコール自動連動・パスタ/ラーメン/きのこメニュー拡充 (index.html) -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -360,6 +359,7 @@
       font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; flex: 1; min-width: 110px;
     }
     
+    /* 提案B: スマホ画面でのサブタイプ選択枠とカロリー表記の崩れ防止 */
     .tray-item-sub-row {
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
       background: rgba(8, 12, 22, 0.4); padding: 3px 6px; border-radius: 4px; border: 1px solid rgba(40, 54, 84, 0.6);
@@ -371,7 +371,7 @@
     .subtype-select-box {
       background: var(--bg-input); border: 1px solid var(--accent-blue); color: #ffffff;
       font-size: 0.72rem; border-radius: 4px; padding: 2px 4px; font-weight: 700; outline: none;
-      max-width: 100%; width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+      min-width: 0; flex: 1; width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
     }
     .tray-item-single-row { display: flex; justify-content: flex-end; align-items: center; font-size: 0.68rem; }
     .tray-item-calsalt {
@@ -637,7 +637,7 @@
     <div class="top-row-1">
       <div class="brand-wrap">
         <div class="brand-title">🩺 <span>健康管理くん</span></div>
-        <span class="app-version-badge" id="appVersionBadge">v1.6.3</span>
+        <span class="app-version-badge" id="appVersionBadge">v1.6.4</span>
       </div>
       <nav class="nav-tabs">
         <button class="tab-btn active" data-tab="inputTab" onclick="switchTab('inputTab')">✍️ 入力</button>
@@ -758,7 +758,7 @@
 
               <div id="m_mealComponentArea" class="meal-split-container">
                 <div class="meal-picker-left">
-                  <div style="font-size:0.72rem; color:var(--accent-blue); font-weight:700; margin-bottom:2px;">🍚 主食・丼・麺・カレー・寿司</div>
+                  <div style="font-size:0.72rem; color:var(--accent-blue); font-weight:700; margin-bottom:2px;">🍚 主食・丼・麺・カレー・寿司・パスタ</div>
                   <div class="chip-group" id="m_chips_main"></div>
                   
                   <div style="display:flex; align-items:center; gap:6px; margin:3px 0;">
@@ -767,7 +767,7 @@
                   </div>
                   <div class="chip-group" id="m_chips_soup"></div>
 
-                  <div style="font-size:0.72rem; color:var(--accent-rose); font-weight:700; margin-top:3px;">🥩 おかず (刺身・肉・焼き鳥・卵・チーズ・明太子・小鉢)</div>
+                  <div style="font-size:0.72rem; color:var(--accent-rose); font-weight:700; margin-top:3px;">🥩 おかず (刺身・肉・焼き鳥・卵・チーズ・明太子・きのこ)</div>
                   <div class="chip-group" id="m_chips_side"></div>
 
                   <div style="font-size:0.72rem; color:var(--accent-cyan); font-weight:700; margin-top:3px;">☕ 飲料</div>
@@ -847,7 +847,7 @@
 
               <div id="l_mealComponentArea" class="meal-split-container">
                 <div class="meal-picker-left">
-                  <div style="font-size:0.72rem; color:var(--accent-blue); font-weight:700; margin-bottom:2px;">🍚 主食・丼・麺・カレー・寿司</div>
+                  <div style="font-size:0.72rem; color:var(--accent-blue); font-weight:700; margin-bottom:2px;">🍚 主食・丼・麺・カレー・寿司・パスタ</div>
                   <div class="chip-group" id="l_chips_main"></div>
                   
                   <div style="display:flex; align-items:center; gap:6px; margin:3px 0;">
@@ -856,7 +856,7 @@
                   </div>
                   <div class="chip-group" id="l_chips_soup"></div>
 
-                  <div style="font-size:0.72rem; color:var(--accent-rose); font-weight:700; margin-top:3px;">🥩 おかず (刺身・肉・焼き鳥・卵・チーズ・明太子・小鉢)</div>
+                  <div style="font-size:0.72rem; color:var(--accent-rose); font-weight:700; margin-top:3px;">🥩 おかず (刺身・肉・焼き鳥・卵・チーズ・明太子・きのこ)</div>
                   <div class="chip-group" id="l_chips_side"></div>
 
                   <div style="font-size:0.72rem; color:var(--accent-cyan); font-weight:700; margin-top:3px;">☕ 飲料</div>
@@ -917,7 +917,7 @@
 
               <div id="d_mealComponentArea" class="meal-split-container">
                 <div class="meal-picker-left">
-                  <div style="font-size:0.72rem; color:var(--accent-blue); font-weight:700; margin-bottom:2px;">🍚 主食・丼・麺・カレー・寿司</div>
+                  <div style="font-size:0.72rem; color:var(--accent-blue); font-weight:700; margin-bottom:2px;">🍚 主食・丼・麺・カレー・寿司・パスタ</div>
                   <div class="chip-group" id="d_chips_main"></div>
                   
                   <div style="display:flex; align-items:center; gap:6px; margin:3px 0;">
@@ -926,7 +926,7 @@
                   </div>
                   <div class="chip-group" id="d_chips_soup"></div>
 
-                  <div style="font-size:0.72rem; color:var(--accent-rose); font-weight:700; margin-top:3px;">🥩 おかず (刺身・肉・焼き鳥・卵・チーズ・明太子・小鉢)</div>
+                  <div style="font-size:0.72rem; color:var(--accent-rose); font-weight:700; margin-top:3px;">🥩 おかず (刺身・肉・焼き鳥・卵・チーズ・明太子・きのこ)</div>
                   <div class="chip-group" id="d_chips_side"></div>
 
                   <div style="font-size:0.72rem; color:var(--accent-cyan); font-weight:700; margin-top:3px;">☕ 飲料</div>
@@ -942,6 +942,7 @@
                 </div>
               </div>
 
+              <!-- 🍺 アルコール自動連動セレクト（選択肢A対応） -->
               <div class="alcohol-box">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                   <span style="font-size:0.74rem; font-weight:800; color:var(--accent-amber);">🍺 お酒 (350ml換算)</span>
@@ -951,7 +952,7 @@
                   </div>
                 </div>
                 <div class="grid-2">
-                  <select id="d_alcType" class="form-control unselected" onchange="handleSelectChange(this); autoSaveField('dinner');">
+                  <select id="d_alcType" class="form-control unselected" onchange="handleAlcTypeChange('dinner', this)">
                     <option value="" disabled selected hidden>お酒の種類</option>
                     <option value="なし">なし（休肝日）</option>
                     <option value="ビール">🍺 ビール</option>
@@ -997,13 +998,14 @@
                 </div>
               </div>
 
+              <!-- 🍺 深夜アルコール自動連動セレクト（選択肢A対応） -->
               <div class="alcohol-box" style="margin-top:6px; margin-bottom:6px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                   <span style="font-size:0.72rem; font-weight:800; color:var(--accent-purple);">🍺 深夜のアルコール追加</span>
                   <span id="ln_alc_cal_badge" style="font-size:0.7rem; color:var(--accent-rose); font-weight:700;">深夜: 0kcal</span>
                 </div>
                 <div class="grid-2">
-                  <select id="ln_alcType" class="form-control unselected" onchange="handleSelectChange(this); autoSaveField('latenight');">
+                  <select id="ln_alcType" class="form-control unselected" onchange="handleAlcTypeChange('latenight', this)">
                     <option value="" disabled selected hidden>深夜のお酒</option>
                     <option value="なし">なし</option>
                     <option value="ビール">🍺 ビール</option>
@@ -1182,7 +1184,7 @@
               </div>
 
               <button class="quick-faq-btn" onclick="toggleFaq('faq1')">▶ 🍲 味噌汁の塩分（汁半分 vs 普通）</button>
-              <div class="quick-faq-ans" id="faq1">自分で作って汁を半分残した時は【汁半分(0.6g)】、奥様が作られた時や外食・定食は【普通(1.2g)】を選択してください。トレイでワンタップ切り替え可能です。</div>
+              <div class="quick-faq-ans" id="faq1">自分で作って汁を半分残した時は【汁半分(0.6g)】、外食・定食は【普通(1.2g)】を選択してください。トレイでワンタップ切り替え可能です。</div>
 
               <button class="quick-faq-btn" onclick="toggleFaq('faq2')">▶ 🧀 チーズや明太子のポーションは？</button>
               <div class="quick-faq-ans" id="faq2">【チーズ】少=10g / 普=20g(スライス1枚) / 多=40g<br>【明太子】少=一口(12g) / 普=半腹(25g) / 多=1本(50g)<br>明太子は塩分が高いため「少」がおすすめです。</div>
@@ -1211,7 +1213,7 @@
         </div>
         <div class="nut-metric-grid">
           <div class="nut-metric-box">
-            <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">🥦 野菜小鉢</div>
+            <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">🥦 野菜・きのこ</div>
             <div class="nut-metric-val" id="wn_veg_score" style="color:var(--accent-green);">0 品</div>
             <div style="font-size:0.62rem; color:var(--text-muted);">目標 14品/週</div>
           </div>
@@ -1319,7 +1321,7 @@
           <div class="grid-3">
             <div>
               <label class="form-label">期日</label>
-              <input type="date" id="prof_targetDate_1" class="form-control" value="2026-11-20" onchange="saveProfileSettings()">
+              <input type="date" id="prof_targetDate_1" class="form-control" value="2026-12-08" onchange="saveProfileSettings()">
             </div>
             <div>
               <label class="form-label">目標体重 (kg)</label>
@@ -1653,7 +1655,7 @@
             <div class="char-name">管理栄養士 アヤ（Aya）</div>
             <div class="char-role">臨床病態栄養指導士 / 食習慣コーチ</div>
             <div class="char-desc">
-              「食べ過ぎた翌日に体重が増えても落ち込まないでくださいね！それは脂肪ではなく、塩分を抱え込んだ『一時的な水分』です。バナナや野菜ジュース、納豆などのカリウム食材と水分でスーッと洗い流せば3日で元に戻りますよ◎」
+              「食べ過ぎた翌日に体重が増えても落ち込まないでくださいね！それは脂肪ではなく、塩分を抱え込んだ『一時的な水分』です。バナナや野菜ジュース、納豆、きのこ料理などのカリウム・食物繊維食材と水分でスーッと洗い流せば3日で元に戻りますよ◎」
             </div>
           </div>
         </div>
