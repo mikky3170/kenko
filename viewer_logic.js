@@ -413,7 +413,6 @@ function autoSaveClinicalHistory() {
     doctorComment: getVal('lab_doctorComment')
   };
 
-  // 健診配列への保存（新規追加 または 選択中の回の更新）
   if (!globalCheckupHistory) globalCheckupHistory = [];
 
   const checkupItem = {
@@ -454,18 +453,15 @@ function autoSaveClinicalHistory() {
   };
 
   if (currentEditingCheckupIndex === -1) {
-    // 新規追加：先頭に挿入
     globalCheckupHistory.unshift(checkupItem);
     currentEditingCheckupIndex = 0;
   } else if (globalCheckupHistory[currentEditingCheckupIndex]) {
-    // 既存更新
     globalCheckupHistory[currentEditingCheckupIndex] = Object.assign({}, globalCheckupHistory[currentEditingCheckupIndex], checkupItem);
   } else {
     globalCheckupHistory.push(checkupItem);
     currentEditingCheckupIndex = 0;
   }
 
-  // 最新回（インデックス0）の内容を globalClinicalHistory へ同期
   const latest = globalCheckupHistory[0] || {};
   globalClinicalHistory = {
     conditions: currentFormValues.conditions,
@@ -536,9 +532,6 @@ function getClinicalHistorySummaryText() {
   return parts.length > 0 ? parts.join('\n') : '特記事項なし（未入力）';
 }
 
-// =========================================================
-// 🧪 人間ドック・健診経年データ 管理
-// =========================================================
 function loadCheckupHistory() {
   const raw = localStorage.getItem(MASTER_KEY_CHECKUPS);
   let needsCleanUpgrade = false;
@@ -719,9 +712,6 @@ function loadPresetCheckupData() {
   alert("✅ 過去6回分の正式健診データを正常に反映しました！");
 }
 
-// =========================================================
-// 🧪 健診経年アナリティクス 描画ロジック
-// =========================================================
 function refreshCheckupAnalytics() {
   if (!globalCheckupHistory || globalCheckupHistory.length === 0) return;
 
@@ -1011,7 +1001,7 @@ ${summary}
    - 尿酸値（5.5〜6.5mg/dLで安全域維持）と冠動脈二次予防（LDL目標70未満、アトルバスタチン等の継続）
 2. 🥗 【管理栄養士 アヤ の栄養・代謝処方】:
    - 耐糖能・脂肪肝ドミノ: 体重増加に伴い腹部エコーで脂肪肝が出現し、HbA1cが6.0%で持続していることに対する「76kg原点回帰・65kg目標」のアクション
-   - 食物繊維ファースト、間食・アルコール管理、カリウム食材による減塩推進
+   - 食物繊維ファースト、きのこ料理、間食・アルコール管理、カリウム食材による減塩推進
       `.trim();
 
       const response = await callGeminiApiWithFallback(apiKey, prompt);
@@ -1053,13 +1043,12 @@ function generateRuleBasedCheckupReview() {
   nut += `腹部エコーでは、2021年春には見られなかった「脂肪肝」が体重増加に伴って出現し、HbA1cも <b>5.7% ➔ 6.0%</b> へシフトして高止まりしています。<br>`;
   nut += `・<b>実践処方箋:</b><br>`;
   nut += `① <b>内臓脂肪の減少:</b> まずは2021年当時の「76kg台」を目指し、最終目標「65kg」へ向けて夕食の糖質・脂質ポーションを「普通」から「少なめ」へ調整。<br>`;
-  nut += `② <b>ベジファースト徹底:</b> 食後血糖スパイクを防ぎインスリン分泌を抑えるため、毎食野菜小鉢や海藻・きのこを最初に摂取。<br>`;
+  nut += `② <b>ベジ・きのこファースト徹底:</b> 食後血糖スパイクを防ぎインスリン分泌を抑えるため、毎食野菜やきのこ料理を最初に摂取。<br>`;
   nut += `③ <b>休肝日の死守:</b> 脂肪肝とγ-GTP改善のため週2日の完全休肝日を継続しましょう！</div>`;
 
   return doc + nut;
 }
 
-// データの読み込み
 function loadDataFromLocalStorage() {
   const recStr = localStorage.getItem(MASTER_KEY_RECORDS);
   const profStr = localStorage.getItem(MASTER_KEY_PROFILE);
@@ -1105,7 +1094,7 @@ function exportViewerJSON() {
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const fullBackup = {
-    version: "v1.6.3",
+    version: "v1.6.4",
     exportedAt: new Date().toISOString(),
     profile: globalProfile,
     clinicalHistory: globalClinicalHistory,
@@ -1205,7 +1194,6 @@ function importViewerJSON(event) {
   reader.readAsText(file);
 }
 
-// タブ切り替え制御（DOMサイズ確定後にグラフ再描画）
 function switchViewerTab(tabId) {
   document.querySelectorAll('.nav-tabs .tab-btn').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
@@ -1223,9 +1211,6 @@ function switchViewerTab(tabId) {
   }
 }
 
-// =========================================================
-// TAB: ⚙️ 臨床マスタ管理室（お薬マスタ管理）
-// =========================================================
 function renderMasterMedsTable() {
   const activeTbody = document.getElementById('medActiveTableBody');
   const inactiveTbody = document.getElementById('medInactiveTableBody');
@@ -1423,7 +1408,6 @@ function syncMedNamesWithHistory() {
   }
 }
 
-// 食品辞書 レンダリング
 function renderDictTable() {
   const catFilter = document.getElementById('dictCatFilter').value;
   const search = document.getElementById('dictSearchInput').value.trim().toLowerCase();
@@ -1482,9 +1466,6 @@ function getFormalMedicationSummary() {
   }).join('、 ');
 }
 
-// =========================================================
-// TAB 2: AI総合相談 ＆ 人体マップ問診アシスタント
-// =========================================================
 function onBodyPartClick(partName, event) {
   currentSelectedBodyPart = partName;
 
@@ -1643,7 +1624,7 @@ ${query}
 function generateRuleBasedConsultation(query) {
   const q = query.toLowerCase();
   const isMedOrBp = /血圧|薬|降圧|アスピリン|タケキャブ|ジルムロ|スタチン|カルベジロール|頭痛|めまい|熱|脈|心臓|胸|ステント|ldl|コレステロール|中性脂肪|検査|右脚ブロック|尿酸|痛|部位|主訴|圧迫|しびれ|違和感/.test(q);
-  const isFood = /食べ|飯|食|朝食|昼食|夕食|ラーメン|味噌汁|定食|生姜焼|肉|魚|寿司|カレー|間食|酒|ビール|カロリー|塩分|明太子|チーズ/.test(q);
+  const isFood = /食べ|飯|食|朝食|昼食|夕食|ラーメン|パスタ|グラタン|きのこ|味噌汁|定食|生姜焼|肉|魚|寿司|カレー|間食|酒|ビール|カロリー|塩分|明太子|チーズ/.test(q);
 
   let suggestions = [];
   if (q.includes('生姜焼き') || q.includes('野菜炒め')) suggestions.push('「豚生姜焼・炒め」➔ [普]');
@@ -1653,12 +1634,30 @@ function generateRuleBasedConsultation(query) {
   if (q.includes('焼き鳥') || q.includes('串')) suggestions.push('「焼き鳥・串焼き」➔ [普]（ささみやレバーなら健康的）');
   if (q.includes('チーズ')) suggestions.push('「チーズ」➔ [普]（20g・スライス1枚目安）');
   if (q.includes('明太子') || q.includes('たらこ')) suggestions.push('「明太子」➔ [少]（塩分・プリン体が高いため一口〜半腹推奨）');
+  if (q.includes('きのこ') || q.includes('しめじ') || q.includes('舞茸')) suggestions.push('「きのこ料理」➔ [普]（食物繊維とビタミンD豊富）');
+  if (q.includes('パスタ') || q.includes('スパゲティ')) {
+    if (q.includes('グラタン') || q.includes('ドリア')) {
+      suggestions.push('「パスタ」➔ サブタイプで【グラタン・ドリア】を選択');
+    } else if (q.includes('ペペロ')) {
+      suggestions.push('「パスタ」➔ サブタイプで【ペペロンチーノ】を選択');
+    } else if (q.includes('カルボ')) {
+      suggestions.push('「パスタ」➔ サブタイプで【カルボナーラ】を選択');
+    } else {
+      suggestions.push('「パスタ」➔ [普]（トマト・和風等）');
+    }
+  }
+  if (q.includes('ラーメン') || q.includes('油そば') || q.includes('まぜそば')) {
+    if (q.includes('油そば') || q.includes('まぜそば')) {
+      suggestions.push('「ラーメン」➔ サブタイプで【油そば・まぜそば】を選択（全食・高塩分に留意）');
+    } else {
+      suggestions.push('「ラーメン」➔ [普]（つゆは残しましょう）');
+    }
+  }
   if (q.includes('サラダチキン')) suggestions.push('「サラダチキン」➔ [普]');
   if (q.includes('卵') || q.includes('目玉焼き')) suggestions.push('「卵・たまご料理」➔ [普]');
   if (q.includes('ご飯') || q.includes('米') || q.includes('ライス')) suggestions.push('「ご飯・白米」➔ [普]');
-  if (q.includes('ラーメン') || q.includes('麺')) suggestions.push('「ラーメン」➔ [普]（つゆは残しましょう）');
   if (q.includes('味噌汁') || q.includes('みそ汁')) {
-    if (q.includes('奥さん') || q.includes('妻') || q.includes('外食') || q.includes('定食')) {
+    if (q.includes('外食') || q.includes('定食')) {
       suggestions.push('「味噌汁」➔ サブタイプで【普通 (標準)】を選択（塩分約1.2g）');
     } else {
       suggestions.push('「味噌汁」➔ サブタイプで【汁半分 (減塩)】を選択（塩分約0.6g）');
@@ -1689,7 +1688,7 @@ function generateRuleBasedConsultation(query) {
     if (suggestions.length > 0) {
       suggestions.forEach(s => { html += `・<b>${s}</b><br>`; });
     } else {
-      html += `減塩と野菜・カリウムの積極摂取を心がけましょう！辞書一覧からメニューをお選びください。`;
+      html += `減塩と野菜・きのこ・カリウムの積極摂取を心がけましょう！辞書一覧からメニューをお選びください。`;
     }
     html += `</div>`;
   }
@@ -1697,9 +1696,6 @@ function generateRuleBasedConsultation(query) {
   return html;
 }
 
-// =========================================================
-// TAB 1: 多角臨床ダッシュボード ロジック
-// =========================================================
 function getFilteredRecords(period) {
   const allDates = Object.keys(globalRecords).sort();
   if (allDates.length === 0) return [];
@@ -1750,6 +1746,7 @@ function calculatePFCForDay(rec) {
     const isYakitori = item.name.includes('焼き鳥');
     const isCheese = item.name.includes('チーズ');
     const isMentaiko = item.name.includes('明太子');
+    const isMushroom = item.name.includes('きのこ');
     const isSteak = item.name.includes('牛ステーキ');
     const isHamburg = item.name.includes('ハンバーグ');
     const isTonkatsu = item.name.includes('とんかつ');
@@ -1767,6 +1764,8 @@ function calculatePFCForDay(rec) {
       mult = item.amount === '少ない' ? 0.5 : (item.amount === '多い' ? 1.5 : 1.0);
     } else if (isSushi) {
       mult = item.amount === '少ない' ? 0.6 : (item.amount === '多い' ? 1.5 : 1.0);
+    } else if (isMushroom) {
+      mult = item.amount === '少ない' ? 0.5 : (item.amount === '多い' ? 1.8 : 1.0);
     } else if (item.amount === '少ない') {
       mult = 0.6;
     } else if (item.amount === '多い') {
@@ -1926,7 +1925,7 @@ function renderViewerPfcCharts(labels, totalP, totalF, totalC, pArr, fArr, cArr)
       <div style="color:#fb7185;">● 脂質 (F): <b>${fRate}%</b> (平均 ${(totalF/labels.length).toFixed(1)}g /日) <small style="color:var(--text-muted);">理想20-30%</small></div>
       <div style="color:#fbbf24;">● 炭水化物 (C): <b>${cRate}%</b> (平均 ${(totalC/labels.length).toFixed(1)}g /日) <small style="color:var(--text-muted);">理想50-65%</small></div>
       <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">
-        ${fRate > 30 ? '⚠️ 脂質比率がやや高めです。お肉の脂身を減らし、焼き魚や焼き鳥（ささみ・レバー）、チーズや卵、サラダチキン、豆腐に置換すると理想域に近づきます。' : '✅ 脂質・タンパク質バランスは適正域をキープできています！'}
+        ${fRate > 30 ? '⚠️ 脂質比率がやや高めです。お肉の脂身を減らし、焼き魚や焼き鳥（ささみ・レバー）、チーズや卵、きのこ料理、豆腐に置換すると理想域に近づきます。' : '✅ 脂質・タンパク質バランスは適正域をキープできています！'}
       </div>
     `;
   }
@@ -2043,7 +2042,6 @@ function renderViewerSleepBpChart(labels, sleepH, mSys) {
   });
 }
 
-// AI カンファレンス実行
 async function runAiConference() {
   const outputEl = document.getElementById('conferenceOutputArea');
   const btn = document.getElementById('btnRunAi');
@@ -2139,7 +2137,6 @@ ${memoSectionText}
   btn.textContent = "✨ カンファレンスを実行・最新分析";
 }
 
-// 厳格指定2モデル（gemini-3.5-flash-lite ➔ gemini-flash-lite-latest）によるAPIコール
 async function callGeminiApiWithFallback(apiKey, summaryData) {
   const prompt = `
 あなたは循環器内科専門医「Dr.ケン」と臨床病態管理栄養士「アヤ」です。
@@ -2162,7 +2159,7 @@ ${summaryData}
 2. 🥗 【管理栄養士 アヤ の栄養・食事処方】:
    - PFCバランス（特に脂質比率とタンパク質充足度）の評価
    - 推定食塩摂取量（目標6.0g）に対する減塩・カリウム相殺アドバイス（果物・バナナや野菜ジュース等の活用）
-   - 具体的な食材提案（卵料理、焼き鳥ささみ・レバー、チーズ、明太子の適量、味噌汁の汁残し等の活用）
+   - 具体的な食材提案（卵料理、焼き鳥ささみ・レバー、チーズ、きのこ料理、明太子の適量、味噌汁の汁残し等の活用）
    - 栄養士としてのアドバイスの結び
   `.trim();
 
@@ -2261,17 +2258,14 @@ function generateRuleBasedClinicalAdvice(sysM, diaM, sysN, diaN, salt, pRate, fR
 
   nutHtml += `・<b>PFCバランス評価:</b> 蛋白 ${pRate}% / 脂質 ${fRate}% / 炭水化物 ${cRate}%。<br>`;
   if (fRate > 30) {
-    nutHtml += `脂質比率がやや高めです。お肉の脂身を抑え、焼き魚や焼き鳥（ささみ・レバー）、チーズや卵料理、サラダチキン、豆腐料理に置き換えることで、脂肪肝と脂質異常症を力強く改善できます。2021年の健康時（76kg台）を目指してバランスを整えていきましょう！</div>`;
+    nutHtml += `脂質比率がやや高めです。お肉の脂身を抑え、焼き魚や焼き鳥（ささみ・レバー）、チーズや卵料理、きのこ料理、サラダチキン、豆腐料理に置き換えることで、脂肪肝と脂質異常症を力強く改善できます。2021年の健康時（76kg台）を目指してバランスを整えていきましょう！</div>`;
   } else {
-    nutHtml += `理想的なマクロ栄養素比率を達成しています！この調子で良質なタンパク質（卵・魚・焼き鳥・チーズ・豆）と野菜小鉢・果物を維持していきましょう。</div>`;
+    nutHtml += `理想的なマクロ栄養素比率を達成しています！この調子で良質なタンパク質（卵・魚・焼き鳥・チーズ・豆）と野菜小鉢・きのこ・果物を維持していきましょう。</div>`;
   }
 
   return docHtml + nutHtml;
 }
 
-// =========================================================
-// TAB 4: 医師提出用 A4クリニック・レポート 生成ロジック
-// =========================================================
 function generateDoctorReport() {
   const period = document.getElementById('reportPeriodSelect').value;
   const list = getFilteredRecords(period);
