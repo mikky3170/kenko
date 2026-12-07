@@ -5,10 +5,28 @@
 // =========================================================
 
 // サブメニュー・詳細バリエーション定義（減塩・部位・調理法別の規格値）
+// ※スマホ表示崩れ防止のため、名称は全角10文字前後に最適化
 const SUBTYPES_DEF = {
   "味噌汁": [
     { name: "汁半分 (減塩)", cal: 40, salt: 0.6 },
     { name: "普通 (標準)", cal: 45, salt: 1.2 }
+  ],
+  "パスタ": [
+    { name: "トマト・和風 (並)", cal: 420, salt: 1.8 },
+    { name: "ペペロンチーノ", cal: 480, salt: 2.0 },
+    { name: "ミートソース", cal: 550, salt: 2.2 },
+    { name: "カルボナーラ", cal: 680, salt: 2.4 },
+    { name: "グラタン・ドリア", cal: 520, salt: 2.3 }
+  ],
+  "ラーメン": [
+    { name: "中華そば", cal: 450, salt: 2.4 },
+    { name: "チャーシューメン", cal: 650, salt: 3.2 },
+    { name: "博多豚骨ラーメン", cal: 580, salt: 2.8 },
+    { name: "横浜家系", cal: 850, salt: 4.0 },
+    { name: "二郎系", cal: 1600, salt: 6.5 },
+    { name: "つけ麺", cal: 800, salt: 3.2 },
+    { name: "冷やし中華", cal: 480, salt: 2.0 },
+    { name: "油そば・まぜそば", cal: 780, salt: 4.8 }
   ],
   "チーズ": [
     { name: "スライス・ベビー", cal: 63, salt: 0.6 },
@@ -39,24 +57,24 @@ const SUBTYPES_DEF = {
     { name: "盛り合わせ (3本)", cal: 240, salt: 1.8 }
   ],
   "刺身・生魚": [
-    { name: "盛り合わせ (標準1人前)", cal: 130, salt: 0.6 },
-    { name: "赤身中心 (マグロ/カツオ)", cal: 100, salt: 0.6 },
-    { name: "白身中心 (タイ/ヒラメ)", cal: 90, salt: 0.6 },
-    { name: "青魚中心 (サバ/アジ/EPA高)", cal: 150, salt: 0.6 },
-    { name: "サーモン・トロ (脂乗り)", cal: 180, salt: 0.6 }
+    { name: "盛り合わせ (並)", cal: 130, salt: 0.6 },
+    { name: "赤身中心 (マグロ等)", cal: 100, salt: 0.6 },
+    { name: "白身中心 (タイ等)", cal: 90, salt: 0.6 },
+    { name: "青魚中心 (サバ等)", cal: 150, salt: 0.6 },
+    { name: "サーモン・トロ", cal: 180, salt: 0.6 }
   ],
   "寿司": [
-    { name: "並・盛り合わせ (8〜10貫)", cal: 550, salt: 2.2 },
-    { name: "上・特上 (中トロ等 8〜10貫)", cal: 650, salt: 2.0 },
-    { name: "赤身・白身 (8〜10貫)", cal: 480, salt: 1.8 },
-    { name: "回転寿司 (12〜14貫)", cal: 800, salt: 3.0 },
-    { name: "助六・巻寿司 (いなり等)", cal: 500, salt: 2.5 },
-    { name: "小腹・軽め (5〜6貫/細巻)", cal: 320, salt: 1.4 }
+    { name: "並・盛り合わせ", cal: 550, salt: 2.2 },
+    { name: "上・特上 (中トロ等)", cal: 650, salt: 2.0 },
+    { name: "赤身・白身中心", cal: 480, salt: 1.8 },
+    { name: "回転寿司 (多め)", cal: 800, salt: 3.0 },
+    { name: "助六・巻寿司", cal: 500, salt: 2.5 },
+    { name: "小腹・軽め (細巻等)", cal: 320, salt: 1.4 }
   ],
   "麻婆豆腐": [
-    { name: "家庭風・定番 (中辛)", cal: 280, salt: 2.2 },
-    { name: "本格四川 (油・花椒多め)", cal: 340, salt: 2.6 },
-    { name: "麻婆茄子 (ナス・野菜入り)", cal: 320, salt: 2.4 }
+    { name: "定番 (中辛)", cal: 280, salt: 2.2 },
+    { name: "本格四川 (花椒多)", cal: 340, salt: 2.6 },
+    { name: "麻婆茄子 (ナス)", cal: 320, salt: 2.4 }
   ],
   "チャーハン・炒飯": [
     { name: "ノーマル炒飯", cal: 580, salt: 2.5 },
@@ -69,8 +87,8 @@ const SUBTYPES_DEF = {
     { name: "カツカレー", cal: 950, salt: 3.5 }
   ],
   "牛ステーキ": [
-    { name: "赤身肉中心 (ヒレ・もも)", cal: 360, salt: 1.0 },
-    { name: "サーロイン/リブロース", cal: 680, salt: 1.2 }
+    { name: "赤身肉 (ヒレ・もも)", cal: 360, salt: 1.0 },
+    { name: "サーロイン・リブロース", cal: 680, salt: 1.2 }
   ],
   "ハンバーグ": [
     { name: "デミグラス/和風", cal: 380, salt: 1.6 },
@@ -85,22 +103,13 @@ const SUBTYPES_DEF = {
     { name: "カルビ・脂身多め", cal: 380, salt: 1.2 }
   ],
   "餃子・焼売": [
-    { name: "焼き餃子 (1皿5〜6個)", cal: 220, salt: 1.1 },
-    { name: "水餃子 (1皿5〜6個)", cal: 200, salt: 1.2 },
+    { name: "焼き餃子 (1皿)", cal: 220, salt: 1.1 },
+    { name: "水餃子 (1皿)", cal: 200, salt: 1.2 },
     { name: "焼売・点心 (4〜5個)", cal: 200, salt: 1.0 }
-  ],
-  "ラーメン": [
-    { name: "中華そば", cal: 450, salt: 2.4 },
-    { name: "チャーシューメン", cal: 650, salt: 3.2 },
-    { name: "博多豚骨ラーメン", cal: 580, salt: 2.8 },
-    { name: "横浜家系", cal: 850, salt: 4.0 },
-    { name: "二郎系", cal: 1600, salt: 6.5 },
-    { name: "つけ麺", cal: 800, salt: 3.2 },
-    { name: "冷やし中華", cal: 480, salt: 2.0 }
   ],
   "ホルモン・レバー": [
     { name: "ホルモン(シロ/小腸)", cal: 280, salt: 1.2 },
-    { name: "レバー(肝臓・高鉄分)", cal: 140, salt: 1.0 },
+    { name: "レバー(肝臓・鉄分)", cal: 140, salt: 1.0 },
     { name: "ホルモンMIX炒め", cal: 250, salt: 1.2 }
   ]
 };
@@ -155,14 +164,14 @@ const COMPREHENSIVE_FOOD_DICT = [
     portion: "生麺140g＋具 つゆ残し", levels: "少:半麺 / 普:1杯(並) / 多:大盛/替玉",
     cal: 450, salt: 2.4, p: 16.0, f: 14.0, c: 65.0,
     m: false, l: true, d: true, s: false, ln: true,
-    memo: "中華そば/家系/二郎系/つけ麺。つゆ残し計算"
+    memo: "中華そば/家系/二郎系/油そば・まぜそば対応"
   },
   {
     id: 8, cat: "主食", name: "パスタ",
-    portion: "乾麺80g＋ソース", levels: "少:60g / 普:80g(1人前) / 多:120g(大盛)",
+    portion: "乾麺80g＋ソース (トマト/ペペロ/ミート/カルボ/グラタン)", levels: "少:60g / 普:80g(1人前) / 多:120g(大盛)",
     cal: 420, salt: 1.8, p: 13.0, f: 11.0, c: 67.0,
     m: false, l: true, d: true, s: false, ln: false,
-    memo: "トマトソース基準。カルボナーラ等は脂質＋15g"
+    memo: "トマト和風420kcal/ペペロ480kcal/ミート550kcal/カルボ680kcal/グラタン520kcal"
   },
   {
     id: 9, cat: "主食", name: "おにぎり",
@@ -241,7 +250,7 @@ const COMPREHENSIVE_FOOD_DICT = [
     portion: "お椀1杯 (汁半分:0.6g / 普通:1.2g)", levels: "少:具のみ / 普:1杯 / 多:大椀",
     cal: 40, salt: 0.6, p: 2.5, f: 1.2, c: 4.5,
     m: true, l: true, d: true, s: false, ln: false,
-    memo: "汁半分(減塩・0.6g / 自炊時) / 普通(1.2g / 奥様の手料理・外食定食)"
+    memo: "汁半分(減塩・0.6g / 自炊時) / 普通(1.2g / 外食・標準)"
   },
   {
     id: 15, cat: "汁物", name: "豚汁・けんちん汁",
@@ -279,7 +288,7 @@ const COMPREHENSIVE_FOOD_DICT = [
     memo: "リコピン（強力抗酸化）・カリウム高含有"
   },
 
-  // 🥩 おかず (19品)
+  // 🥩 おかず (20品)
   {
     id: 19, cat: "おかず", name: "焼き魚・煮魚",
     portion: "切り身 1切 (約80〜100g)", levels: "少:小さめ切身 / 普:1切(約90g) / 多:大ぶり/2切",
@@ -419,6 +428,13 @@ const COMPREHENSIVE_FOOD_DICT = [
     cal: 40, salt: 0.3, p: 3.5, f: 0.5, c: 5.2,
     m: true, l: true, d: true, s: false, ln: false,
     memo: "スルフォラファン含有。血管内皮の解毒酵素活性化"
+  },
+  {
+    id: 67, cat: "おかず", name: "きのこ料理",
+    portion: "小鉢1皿 (約70g しめじ/舞茸/椎茸等)", levels: "少:一口 / 普:小鉢1皿 / 多:大盛り",
+    cal: 25, salt: 0.4, p: 1.5, f: 0.3, c: 4.5,
+    m: true, l: true, d: true, s: false, ln: true,
+    memo: "超低カロリー・高食物繊維（β-グルカン）・ビタミンD。血糖値・血圧安定食材"
   },
   {
     id: 34, cat: "おかず", name: "おひたし・和小鉢",
