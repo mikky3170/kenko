@@ -1,4 +1,3 @@
-
 // =========================================================
 // 健康管理くん - スマホ専任 コア・ロジック (mobile_logic.js)
 // 共通食品辞書連携・体重実測オートズーム・寝落ちアシスト・未入力限定スマート通知
@@ -40,7 +39,7 @@ const HEALTH_TIPS_LIBRARY = [
     author: "🥗 管理栄養士 アヤ",
     role: "臨床病態栄養指導士",
     color: "var(--accent-green)",
-    tip: "食事の最初に野菜やおひたしを食べる『ベジファースト』は、血糖値スパイクを防ぐだけでなく、インスリンの過剰分泌による内臓脂肪の蓄積を直接ブロックします。"
+    tip: "食事の最初に野菜やおひたし、きのこ料理を食べる『ベジファースト』は、血糖値スパイクを防ぐだけでなく、インスリン過剰分泌による内臓脂肪蓄積を強力にブロックします。"
   },
   {
     author: "🩺 Dr.ケン (循環器内科)",
@@ -112,7 +111,7 @@ const HEALTH_TIPS_LIBRARY = [
     author: "🥗 管理栄養士 アヤ",
     role: "臨床病態栄養指導士",
     color: "var(--accent-green)",
-    tip: "味噌汁は塩分が心配されがちですが、具だくさんにして汁を半分残せば約0.6gに抑えられます！奥様が作ってくれた時や外食時は『普通（1.2g）』を選んでバランスを取りましょう。"
+    tip: "味噌汁は塩分が心配されがちですが、具だくさんにして汁を半分残せば約0.6gに抑えられます！外食時や具が少ない時は『普通（1.2g）』を選んでバランスを取りましょう。"
   },
   {
     author: "🩺 Dr.ケン (循環器内科)",
@@ -130,7 +129,7 @@ const HEALTH_TIPS_LIBRARY = [
     author: "🥗 管理栄養士 アヤ",
     role: "臨床病態栄養指導士",
     color: "var(--accent-green)",
-    tip: "チーズは良質なカルシウムとタンパク質を手軽に補給できる優秀食材。明太子はプリン体と塩分が高めなので『少なめ』にして野菜や果物と組み合わせると安心です！"
+    tip: "きのこ類はほぼノーカロリーで食物繊維とビタミンDの宝庫！チーズはカルシウム補給に、明太子は高血圧予防のため『少なめ』にして野菜と合わせると最高です！"
   }
 ];
 
@@ -156,7 +155,7 @@ const DEFAULT_PROFILE = {
   height: 172,
   cares: ["高血圧", "脂質異常症"],
   milestones: [
-    { date: "2026-11-20", targetWeight: 65.0, targetSteps: 8000 },
+    { date: "2026-12-08", targetWeight: 65.0, targetSteps: 8000 },
     { date: "", targetWeight: null, targetSteps: null },
     { date: "", targetWeight: null, targetSteps: null }
   ]
@@ -220,7 +219,7 @@ function getCurrentTimeString() {
 
 function getAppVersion() {
   const badge = document.getElementById('appVersionBadge');
-  return badge ? badge.textContent.trim() : 'v1.6.1';
+  return badge ? badge.textContent.trim() : 'v1.6.4';
 }
 
 function openDatePicker() {
@@ -237,6 +236,30 @@ function openDatePicker() {
 function handleSelectChange(selectEl) {
   if (selectEl.value !== "") selectEl.classList.remove('unselected');
   else selectEl.classList.add('unselected');
+}
+
+// 🍺 アルコール種別変更時の飲酒量連動ハンドラ（選択肢A）
+function handleAlcTypeChange(slot, typeSelectEl) {
+  handleSelectChange(typeSelectEl);
+  const prefix = (slot === 'dinner') ? 'd' : 'ln';
+  const amountSelectEl = document.getElementById(`${prefix}_alcAmount`);
+  if (!amountSelectEl) return;
+
+  const selectedType = typeSelectEl.value;
+
+  if (selectedType === 'なし') {
+    // お酒の種類が「なし（休肝日）」になった場合 ➔ 飲酒量も自動で「なし」に連動
+    amountSelectEl.value = 'なし';
+    amountSelectEl.classList.remove('unselected');
+  } else if (selectedType !== '') {
+    // お酒の種類が選ばれ、飲酒量が未選択または「なし」だった場合 ➔ 自動で「1本(350ml)」を初期セット
+    if (!amountSelectEl.value || amountSelectEl.value === 'なし') {
+      amountSelectEl.value = '1本(350ml)';
+      amountSelectEl.classList.remove('unselected');
+    }
+  }
+
+  autoSaveField(slot);
 }
 
 function toggleFaq(id) {
@@ -356,13 +379,11 @@ function checkYesterdayNightStatus() {
   const todayStr = getTodayString();
   const currentHour = new Date().getHours();
 
-  // 朝〜昼の時間帯（5:00〜14:00）で、選択日が「今日」の場合にチェック
   if (activeDate === todayStr && currentHour >= 5 && currentHour < 15) {
     const yStr = getYesterdayString(todayStr);
     const yRec = allRecords[yStr] || {};
     const yNight = yRec.night || {};
 
-    // 昨日の就寝前が未記録の場合
     if (!yNight.time) {
       banner.classList.add('show');
       return;
@@ -450,7 +471,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   checkYesterdayNightStatus();
 
-  // スマホ復帰時（画面点灯時や別アプリからの復帰時）の未入力スマート再チェック
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       checkYesterdayNightStatus();
@@ -687,7 +707,7 @@ function checkAndTriggerSmartNotification() {
       time: "12:30", key: "l_remind",
       checkUnrecorded: () => !curRec.lunch?.time,
       title: "☀️ 昼食の記録 (アヤ)",
-      body: "お昼時ですね！昼食の記録がまだでしたら、麺類のつゆ残しや野菜小鉢を意識して登録してくださいね◎"
+      body: "お昼時ですね！昼食の記録がまだでしたら、麺類のつゆ残しや野菜・きのこ小鉢を意識して登録してくださいね◎"
     },
     {
       time: "15:30", key: "water_pm",
@@ -703,7 +723,7 @@ function checkAndTriggerSmartNotification() {
     },
     {
       time: "20:30", key: "face_care",
-      checkUnrecorded: () => true, // エクササイズは任意
+      checkUnrecorded: () => true,
       title: "✨ 1分表情筋リリース (アヤ)",
       body: "お風呂や食後のひと息に『舌回しアイロン』＆『眉間つまみ』！一日の表情のコリを解毒しましょう。"
     },
@@ -717,7 +737,6 @@ function checkAndTriggerSmartNotification() {
 
   schedules.forEach(sc => {
     if (hm === sc.time && !sentNotificationsToday[today][sc.key]) {
-      // 該当スロットが未入力の場合のみ通知を発動（入力済みなら完全サイレント）
       if (sc.checkUnrecorded()) {
         triggerSmartNotification(sc.title, sc.body);
       }
@@ -732,7 +751,7 @@ function getActiveMilestoneGoal() {
   const valid = list.filter(m => m.date && m.targetWeight && m.date >= todayStr).sort((a, b) => a.date.localeCompare(b.date));
   if (valid.length > 0) return valid[0];
   if (list[0] && list[0].targetWeight) return list[0];
-  return { targetWeight: 65.0, targetSteps: 8000, date: "2026-11-20" };
+  return { targetWeight: 65.0, targetSteps: 8000, date: "2026-12-08" };
 }
 
 function loadProfile() {
@@ -742,7 +761,7 @@ function loadProfile() {
       userProfile = Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROFILE)), JSON.parse(raw));
       if (!userProfile.milestones || !Array.isArray(userProfile.milestones) || userProfile.milestones.length === 0) {
         userProfile.milestones = [
-          { date: userProfile.targetDate || "2026-11-20", targetWeight: userProfile.targetWeight || 65.0, targetSteps: userProfile.targetSteps || 8000 },
+          { date: userProfile.targetDate || "2026-12-08", targetWeight: userProfile.targetWeight || 65.0, targetSteps: userProfile.targetSteps || 8000 },
           { date: "", targetWeight: null, targetSteps: null },
           { date: "", targetWeight: null, targetSteps: null }
         ];
@@ -762,7 +781,7 @@ function saveProfileSettings() {
 
   userProfile.milestones = [
     {
-      date: document.getElementById('prof_targetDate_1').value || "2026-11-20",
+      date: document.getElementById('prof_targetDate_1').value || "2026-12-08",
       targetWeight: parseFloat(document.getElementById('prof_targetWeight_1').value) || 65.0,
       targetSteps: parseInt(document.getElementById('prof_targetSteps_1').value, 10) || 8000
     },
@@ -796,7 +815,7 @@ function renderProfileUI() {
 
   const ms = userProfile.milestones || [];
   const m1 = ms[0] || {};
-  document.getElementById('prof_targetDate_1').value = m1.date || "2026-11-20";
+  document.getElementById('prof_targetDate_1').value = m1.date || "2026-12-08";
   document.getElementById('prof_targetWeight_1').value = m1.targetWeight || 65.0;
   document.getElementById('prof_targetSteps_1').value = m1.targetSteps || 8000;
 
@@ -830,7 +849,6 @@ function loadMeds() {
   medMaster = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_MEDS));
 }
 
-// 💊 服用中のお薬・服用タイミング設定テーブル
 function renderMedSettingsTable() {
   const activeTbody = document.getElementById('medActiveTableBody');
   if (!activeTbody) return;
@@ -1017,7 +1035,6 @@ function checkAllMed(slot) {
   autoSaveField(slot);
 }
 
-// 🍱 食品メニューマスタ読み込み
 function loadMenus() {
   const rawM = localStorage.getItem(MASTER_KEY_MENUS);
   const defaultMenus = (typeof DEFAULT_50_MENUS !== 'undefined') ? DEFAULT_50_MENUS : [];
@@ -1117,6 +1134,7 @@ function escapeHtml(str) {
   return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
 }
 
+// 📱 スマホ幅を考慮したチップ表示短縮名マッピング
 function getShortChipLabel(item) {
   const n = item.name;
   if (n === "卵・たまご料理" || n === "目玉焼き・卵料理") return "🥚 卵料理";
@@ -1126,6 +1144,7 @@ function getShortChipLabel(item) {
   if (n === "ヨーグルト") return "🥣 ヨーグルト";
   if (n === "チーズ") return "🧀 チーズ";
   if (n === "明太子") return "🌶️ 明太子";
+  if (n === "きのこ料理") return "🍄 きのこ料理";
   if (n === "豚生姜焼・炒め") return "🐷 豚生姜焼/炒め";
   if (n === "温野菜・ブロッコリー") return "🥦 温野菜";
   if (n === "おひたし・和小鉢") return "🥬 おひたし小鉢";
@@ -1152,11 +1171,12 @@ function getShortChipLabel(item) {
   if (n === "麻婆豆腐") return "🌶️ 麻婆豆腐";
   if (n === "刺身・生魚") return "🐟 刺身";
   if (n === "ラーメン") return "🍜 ラーメン";
+  if (n === "パスタ") return "🍝 パスタ";
   return n;
 }
 
 function getMealSectionCategory(item) {
-  if (item.cat === "主食" || item.name.includes("麺") || item.name.includes("茶漬け") || item.name.includes("雑炊") || item.name.includes("丼") || item.name.includes("寿司") || item.name.includes("カレー") || item.name.includes("炒飯")) {
+  if (item.cat === "主食" || item.name.includes("麺") || item.name.includes("パスタ") || item.name.includes("茶漬け") || item.name.includes("雑炊") || item.name.includes("丼") || item.name.includes("寿司") || item.name.includes("カレー") || item.name.includes("炒飯")) {
     return "主食";
   }
   if (item.cat === "汁物") {
@@ -1309,7 +1329,7 @@ function getSaltBadgeHTML(item) {
   if (item.name.includes('納豆')) {
     badges += `<span class="salt-badge salt-badge-natto-half">タレ半分</span>`;
   }
-  if (item.name === 'うどん' || item.name === '蕎麦' || item.name === 'ラーメン') {
+  if (item.name === 'うどん' || item.name === '蕎麦' || (item.name === 'ラーメン' && (!item.subtype || !item.subtype.includes('油そば')))) {
     badges += `<span class="salt-badge salt-badge-noodle-soup">つゆ飲まない</span>`;
   }
   return badges;
@@ -1325,6 +1345,7 @@ function calcEffectiveItemStats(item) {
   const isYakitori = item.name.includes('焼き鳥');
   const isCheese = item.name.includes('チーズ');
   const isMentaiko = item.name.includes('明太子');
+  const isMushroom = item.name.includes('きのこ');
 
   let mult = 1.0;
   if (isSnack) {
@@ -1341,6 +1362,8 @@ function calcEffectiveItemStats(item) {
     mult = item.amount === '少ない' ? 0.5 : (item.amount === '多い' ? 1.5 : 1.0);
   } else if (isSushi) {
     mult = item.amount === '少ない' ? 0.6 : (item.amount === '多い' ? 1.5 : 1.0);
+  } else if (isMushroom) {
+    mult = item.amount === '少ない' ? 0.5 : (item.amount === '多い' ? 1.8 : 1.0);
   } else {
     mult = item.amount === '少ない' ? 0.6 : (item.amount === '多い' ? 1.6 : 1.0);
   }
@@ -1474,6 +1497,8 @@ function renderTray(slot) {
       btnLabelLess = "10g"; btnLabelNorm = "20g"; btnLabelMore = "40g";
     } else if (item.name === "明太子") {
       btnLabelLess = "一口"; btnLabelNorm = "半腹"; btnLabelMore = "1本";
+    } else if (item.name === "きのこ料理") {
+      btnLabelLess = "一口"; btnLabelNorm = "1皿"; btnLabelMore = "大盛";
     }
 
     const div = document.createElement('div');
@@ -1744,7 +1769,6 @@ function autoSaveField(slot) {
     r.memo = (document.getElementById('daily_memo')?.value || '').trim();
   }
 
-  // 代表体重は「朝の正確な体重」を最優先、なければ夜を採用
   r.weight = r.morning?.weight || r.night?.weight || r.weight || null;
 
   const nut = calculateDayNutrients();
@@ -1912,8 +1936,6 @@ function updateLiveSummary() {
   const isPastDate = (activeDate < getTodayString());
 
   if (isPastDate) {
-    const curRec = allRecords[activeDate] || {};
-    const hasAnyMed = ['morning', 'lunch', 'dinner', 'night'].some(s => curRec[s]?.meds && curRec[s].meds.length > 0);
     score += 30;
   } else {
     const activeMedSlots = [];
@@ -1976,7 +1998,7 @@ function updateLiveSummary() {
   const yStr = getYesterdayString(activeDate);
   const yRec = allRecords[yStr] || {};
   const yWeight = yRec.morning?.weight || yRec.weight || null;
-  const curWeight = parseFloat(document.getElementById('m_weight')?.value) || parseFloat(document.getElementById('daily_weight')?.value) || null;
+  const curWeight = parseFloat(document.getElementById('m_weight')?.value) || parseFloat(document.getElementById('daily_weight')?.value) || allRecords[activeDate]?.weight || null;
   const weightDiff = (curWeight && yWeight) ? (curWeight - yWeight) : 0;
 
   updateSidePanelLive({
@@ -2018,7 +2040,6 @@ function updateSidePanelLive(data) {
   const docMsgEl = document.getElementById('side_doc_msg');
   if (docMsgEl) {
     if (data.weightDiff >= 0.7) {
-      // 🌟 オストリッチ防止：急増時の救済医学フィードバック（Dr.ケン）
       docMsgEl.innerHTML = `体重の前日比増(<b>+${data.weightDiff.toFixed(1)}kg</b>)は脂肪ではありません！塩分を抱え込んだ『一時的な水分貯留（むくみ）』です。コップ1杯の常温水を飲んで血流を保ちましょう。`;
     } else if (data.bpSys && data.bpDia) {
       const pp = data.bpSys - data.bpDia;
@@ -2043,7 +2064,6 @@ function updateSidePanelLive(data) {
   const nutMsgEl = document.getElementById('side_nut_msg');
   if (nutMsgEl) {
     if (data.weightDiff >= 0.7) {
-      // 🌟 オストリッチ防止：急増時の救済栄養フィードバック（アヤ）
       nutMsgEl.innerHTML = `昨日楽しんだ分は焦らずリカバリー！今日は『バナナ』『納豆』『野菜ジュース』などのカリウム食材を選んで、余分な水分と塩分を洗い流せば3日で戻りますよ◎`;
     } else {
       const allSelected = [...currentSelections.morning, ...currentSelections.lunch, ...currentSelections.dinner, ...currentSelections.snack, ...currentSelections.latenight];
@@ -2056,9 +2076,12 @@ function updateSidePanelLive(data) {
       const hasFruit = allSelected.some(x => x.name.includes('果物') || x.name.includes('バナナ'));
       const hasCheese = allSelected.some(x => x.name.includes('チーズ'));
       const hasMentaiko = allSelected.some(x => x.name.includes('明太子'));
+      const hasMushroom = allSelected.some(x => x.name.includes('きのこ'));
 
       if (data.saltTotal > 7.0) {
         nutMsgEl.innerHTML = `推定塩分が<b>${data.saltTotal.toFixed(1)}g</b>です。「野菜ジュース」や「果物」「豆乳」をプラスしてカリウムで塩分排出を促しましょう！`;
+      } else if (hasMushroom) {
+        nutMsgEl.innerHTML = `きのこ料理が入っていますね！豊富な食物繊維（β-グルカン）がコレステロール排泄と食後血糖値の急上昇をブロックします◎`;
       } else if (hasMentaiko) {
         nutMsgEl.innerHTML = `明太子が入っていますね！塩分とプリン体が凝縮されているので、「少なめ」にするか野菜・果物と一緒に召し上がると安心です◎`;
       } else if (hasCheese) {
@@ -2086,25 +2109,27 @@ function updateSidePanelLive(data) {
   }
 }
 
+// 💾 全スロット保存処理（ToDo完了チップの即時反映バグを完全解消）
 function saveSlot(slot) {
   closeSmartNumpad();
   const nowTime = getCurrentTimeString();
   if (!allRecords[activeDate]) allRecords[activeDate] = {};
   const r = allRecords[activeDate];
 
-  autoSaveField(slot);
-
   if (slot === 'morning') {
+    if (!r.morning) r.morning = {};
     r.morning.time = nowTime;
     document.getElementById('badge-morning').textContent = `記録済 ${nowTime}`;
     document.getElementById('badge-morning').className = 'time-badge recorded';
     setSlotCardCollapsed('morning', true);
   } else if (slot === 'lunch') {
+    if (!r.lunch) r.lunch = {};
     r.lunch.time = nowTime;
     document.getElementById('badge-lunch').textContent = `記録済 ${nowTime}`;
     document.getElementById('badge-lunch').className = 'time-badge recorded';
     setSlotCardCollapsed('lunch', true);
   } else if (slot === 'snack') {
+    if (!r.snack) r.snack = {};
     const isNone = (currentSelections.snack.length === 0);
     r.snack.time = nowTime;
     r.snack.isNone = isNone;
@@ -2112,11 +2137,13 @@ function saveSlot(slot) {
     document.getElementById('badge-snack').className = 'time-badge recorded';
     document.getElementById('snack-content').classList.remove('open');
   } else if (slot === 'dinner') {
+    if (!r.dinner) r.dinner = {};
     r.dinner.time = nowTime;
     document.getElementById('badge-dinner').textContent = `記録済 ${nowTime}`;
     document.getElementById('badge-dinner').className = 'time-badge recorded';
     setSlotCardCollapsed('dinner', true);
   } else if (slot === 'latenight') {
+    if (!r.latenight) r.latenight = {};
     const isNone = (currentSelections.latenight.length === 0 && (!r.latenight?.alcAmount || r.latenight?.alcAmount === 'なし'));
     r.latenight.time = nowTime;
     r.latenight.isNone = isNone;
@@ -2124,17 +2151,24 @@ function saveSlot(slot) {
     document.getElementById('badge-latenight').className = 'time-badge recorded';
     document.getElementById('latenight-content').classList.remove('open');
   } else if (slot === 'night') {
+    if (!r.night) r.night = {};
     r.night.time = nowTime;
     document.getElementById('badge-night').textContent = `記録済 ${nowTime}`;
     document.getElementById('badge-night').className = 'time-badge recorded';
     setSlotCardCollapsed('night', true);
   }
 
+  // フィールドの入力値を保存（時刻反映後に行うことで整合性を保証）
+  autoSaveField(slot);
+
   const nut = calculateDayNutrients();
   r.totalInCal = nut.inCal;
   r.totalSalt = nut.saltTotal;
 
   saveAllRecords();
+
+  // ★重要：保存時刻を確実に反映させた上でサマリーおよびToDoバッジを即座に再描画！
+  updateLiveSummary();
   
   const slotCard = document.getElementById(`slot-${slot}`);
   if (slotCard) slotCard.classList.add('slot-completed');
@@ -2302,7 +2336,6 @@ function refreshDashboard() {
 
   dateList.forEach((d, idx) => {
     const rec = allRecords[d] || {};
-    // グラフの体重は「朝の体重」を最優先採用
     const w = rec.morning?.weight || rec.night?.weight || rec.weight || null;
     weights.push(w);
 
@@ -2330,7 +2363,7 @@ function refreshDashboard() {
 
     if (idx >= dateList.length - 7) {
       allItems.forEach(it => {
-        if (it.name.includes('野菜') || it.name.includes('サラダ') || it.name.includes('おひたし') || it.name.includes('きんぴら') || it.name.includes('ひじき') || it.name.includes('野菜ジュース') || it.name.includes('ミネストローネ')) {
+        if (it.name.includes('野菜') || it.name.includes('サラダ') || it.name.includes('おひたし') || it.name.includes('きんぴら') || it.name.includes('ひじき') || it.name.includes('きのこ') || it.name.includes('野菜ジュース') || it.name.includes('ミネストローネ')) {
           weekVegCount++;
         }
         if (it.name.includes('魚') || it.name.includes('刺身') || it.name.includes('寿司')) {
@@ -2354,7 +2387,6 @@ function refreshDashboard() {
   const maSys = calculateSMA7(bpSysList);
   const maDia = calculateSMA7(bpDiaList);
 
-  // ⚖️ 体重トレンドチャートのオートズーム制御
   if (weightChartInst) {
     weightChartInst.data.labels = labels;
     weightChartInst.data.datasets[0].data = maWeight;
@@ -2367,13 +2399,11 @@ function refreshDashboard() {
     const allValids = [...validWeights, ...validSMA];
 
     if (isWeightZoomed && allValids.length > 0) {
-      // 実測ズームモード：実測値およびSMA7の範囲にフォーカス（起伏がはっきり見える）
       const minW = Math.min(...allValids);
       const maxW = Math.max(...allValids);
       weightChartInst.options.scales.y.min = Math.floor(minW - 0.8);
       weightChartInst.options.scales.y.max = Math.ceil(maxW + 0.8);
     } else {
-      // 目標全体表示モード：目標体重・適正体重を含めて俯瞰
       delete weightChartInst.options.scales.y.min;
       delete weightChartInst.options.scales.y.max;
     }
@@ -2381,7 +2411,6 @@ function refreshDashboard() {
     weightChartInst.update();
   }
 
-  // 目標バッジの更新
   const targetBadgeEl = document.getElementById('weightTargetDisplayBadge');
   if (targetBadgeEl) {
     const validWeights = weights.filter(v => v !== null && !isNaN(v));
@@ -2436,10 +2465,10 @@ function updateWeeklyNutritionCard(stats) {
   if (adviceEl) {
     let msg = `<b>🥗 管理栄養士 アヤからの週間カルテ:</b> `;
     if (stats.veg >= 14 && stats.fish >= 5 && stats.noAlc >= 2) {
-      msg += `素晴らしい！抗酸化野菜、オメガ3、休肝日のすべてが目標達成です。血管内皮の保護と解毒が最高のサイクルで回っています◎`;
+      msg += `素晴らしい！抗酸化野菜・きのこ、オメガ3、休肝日のすべてが目標達成です。血管内皮の保護と解毒が最高のサイクルで回っています◎`;
     } else {
       const tips = [];
-      if (stats.veg < 14) tips.push(`野菜小鉢・野菜ジュース（あと${14 - stats.veg}品）を足してカリウムを強化`);
+      if (stats.veg < 14) tips.push(`野菜小鉢・きのこ・野菜ジュース（あと${14 - stats.veg}品）を足してカリウムを強化`);
       if (stats.fish < 5) tips.push(`焼き魚やお刺身、寿司、EPAサプリの補填をあと${5 - stats.fish}回意識`);
       if (stats.noAlc < 2) tips.push(`夜間血圧を休めるため休肝日をあと${2 - stats.noAlc}日確保`);
       msg += `今週は順調なペースです！来週は<b>『${tips.join('』『')}』</b>を意識すると、さらに完璧な栄養バランスになりますよ！`;
@@ -2469,7 +2498,7 @@ function generateExpertComments(stats) {
   } else {
     let nutMsg = `推定平均塩分は <b>${stats.avgSalt} g</b>（目標6.0g未満）です。`;
     if (stats.soyMilkDays > 0) nutMsg += ` 豆乳コーヒーや大豆製品のカリウムが塩分排泄を力強くサポートしています◎`;
-    if (cares.includes("脂質異常症")) nutMsg += ` 揚げ物やお肉の際は赤身肉や魚料理（刺身・寿司）、卵料理や焼き鳥（ささみ・レバー）、チーズや明太子の量を調整し、野菜小鉢を選ぶ組み合わせが極めて効果的です。`;
+    if (cares.includes("脂質異常症")) nutMsg += ` 揚げ物やお肉の際は赤身肉や魚料理（刺身・寿司）、きのこ料理、卵料理や焼き鳥（ささみ・レバー）、チーズや明太子の量を調整し、野菜小鉢を選ぶ組み合わせが極めて効果的です。`;
     nutEl.innerHTML = nutMsg;
   }
 }
@@ -2510,7 +2539,6 @@ function updateStreakDisplay() {
   }
 }
 
-// 💾 スマホ本体からの完全共通JSONエクスポート
 function exportFullJSON() {
   const todayStr = getTodayString();
   const fullBackup = {
@@ -2531,7 +2559,6 @@ function exportFullJSON() {
   URL.revokeObjectURL(url);
 }
 
-// 📂 スマホ本体への完全共通JSONインポート
 function importFullJSON(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -2574,7 +2601,7 @@ function importFullJSON(event) {
         userProfile = Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROFILE)), data.profile);
         if (!userProfile.milestones || !Array.isArray(userProfile.milestones) || userProfile.milestones.length === 0) {
           userProfile.milestones = [
-            { date: userProfile.targetDate || "2026-11-20", targetWeight: userProfile.targetWeight || 65.0, targetSteps: userProfile.targetSteps || 8000 },
+            { date: userProfile.targetDate || "2026-12-08", targetWeight: userProfile.targetWeight || 65.0, targetSteps: userProfile.targetSteps || 8000 },
             { date: "", targetWeight: null, targetSteps: null },
             { date: "", targetWeight: null, targetSteps: null }
           ];
